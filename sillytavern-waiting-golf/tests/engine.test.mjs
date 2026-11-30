@@ -37,3 +37,11 @@ game.x = 214; game.y = 80; game.lastShot = [100, 80]; game.vx = 150; game.vy = 0
 assert.equal(game.step(1 / 120), 'water');
 assert.deepEqual([game.x, game.y, game.strokes], [100, 80, 1]);
 console.log('Course routes and physics checks passed.');
+assert.equal(new Set(COURSES.map(c => c.theme)).size, COURSES.length, 'Every course has its own biome');
+// The ice biome should roll farther than normal turf at the same speed.
+const normal = new Golf(), ice = new Golf();
+normal.load(0); ice.load(3);
+normal.x = ice.x = 70; normal.y = ice.y = 170;
+normal.vx = ice.vx = 100; normal.vy = ice.vy = 0;
+for (let i = 0; i < 30; i++) { normal.step(1 / 120); ice.step(1 / 120); }
+assert(ice.x > normal.x, 'Ice should have less friction');

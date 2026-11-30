@@ -51,6 +51,7 @@ function labels() {
     $('.sg-course').textContent =
         `${String(game.level + 1).padStart(2, '0')} / ${String(COURSES.length).padStart(2, '0')} · ${game.course.name}`;
     $('.sg-course-tip').textContent = game.course.tip;
+    $('.sg-biome').textContent = game.course.biome;
     $('.sg-par').textContent = `PAR ${game.course.par}`;
     $('.sg-strokes').textContent = game.strokes;
     $('.sg-best').textContent =
@@ -250,24 +251,24 @@ function drawClub() {
 }
 function draw() {
     if (!ctx) return;
-    const coast = game.course.theme === 'coast',
-        sunset = game.course.theme === 'sunset';
+    const theme = game.course.theme;
+    const palette = {
+        meadow:  { sky: ['#89dbe8', '#dbf4c7'], rim: '#f5eac1', ground: '#70bb70', wall: ['#b9794d', '#f4c27c'], green: ['#99d587', '#b6e49c'] },
+        desert:  { sky: ['#f3ae79', '#ffdd9f'], rim: '#f7dfad', ground: '#d5a969', wall: ['#a6593e', '#e68f5a'], green: ['#d9bd76', '#e4d08d'] },
+        jungle:  { sky: ['#4b9b8f', '#a9dca4'], rim: '#acd4a1', ground: '#4d9b69', wall: ['#496458', '#8fa77b'], green: ['#7dbb79', '#a1d68d'] },
+        ice:     { sky: ['#7abbdc', '#d9f5ef'], rim: '#e3f8f5', ground: '#a0d6db', wall: ['#5491aa', '#bcebf0'], green: ['#b8e5e3', '#d5f2e9'] },
+        volcano: { sky: ['#824f69', '#e7a06d'], rim: '#e3ac83', ground: '#a77c68', wall: ['#5f4850', '#8b6263'], green: ['#c09b78', '#d9b38a'] },
+        space:   { sky: ['#282c63', '#806bb0'], rim: '#aea2d3', ground: '#706ea3', wall: ['#4b477f', '#aaa4da'], green: ['#9990c0', '#bab0db'] },
+    }[theme];
     ctx.clearRect(0, 0, W, H);
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, sunset ? '#dba1b1' : '#74d5ed');
-    sky.addColorStop(1, sunset ? '#f5cb91' : '#c1f3eb');
+    sky.addColorStop(0, palette.sky[0]);
+    sky.addColorStop(1, palette.sky[1]);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
-    box(9, 21, 462, 296, '#154c59', 18);
-    box(9, 9, 462, 299, '#e8f4cb', 18);
-    box(
-        18,
-        18,
-        444,
-        284,
-        coast ? '#72c47d' : sunset ? '#72b075' : '#6abf6b',
-        12,
-    );
+    box(9, 21, 462, 296, '#163d4980', 18);
+    box(9, 9, 462, 299, palette.rim, 18);
+    box(18, 18, 444, 284, palette.ground, 12);
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(18, 18, 444, 284, 12);
@@ -281,15 +282,72 @@ function draw() {
         ctx.lineTo(i + H, H);
         ctx.fill();
     }
-    // Small, deterministic turf marks give each course a hand-crafted feel.
-    for (let i = 0; i < 60; i++) {
-        const x = 28 + (i * 97 % 420), y = 28 + (i * 53 % 260);
-        ctx.strokeStyle = i % 2 ? '#ffffff18' : '#245f4b20';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4, y - 3); ctx.stroke();
+    // Large, translucent landmarks make each biome legible without implying obstacles.
+    ctx.save();
+    ctx.globalAlpha = 0.23;
+    if (theme === 'meadow') {
+        for (const [x, y] of [[85, 85], [345, 245], [185, 260]]) {
+            circle(x, y, 18, '#fdf4c6'); circle(x - 14, y - 3, 12, '#fdf4c6');
+            circle(x + 14, y - 3, 12, '#fdf4c6'); circle(x, y, 6, '#e5a647');
+        }
+    } else if (theme === 'desert') {
+        ctx.strokeStyle = '#855839'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        for (const [x, y] of [[75, 100], [370, 252]]) {
+            ctx.beginPath(); ctx.moveTo(x, y + 25); ctx.lineTo(x, y - 20);
+            ctx.moveTo(x, y + 4); ctx.lineTo(x - 14, y - 4); ctx.lineTo(x - 14, y - 13);
+            ctx.moveTo(x, y - 3); ctx.lineTo(x + 13, y - 10); ctx.lineTo(x + 13, y - 19); ctx.stroke();
+        }
+    } else if (theme === 'jungle') {
+        for (const [x, y] of [[85, 90], [380, 260], [245, 245]]) {
+            ctx.fillStyle = '#174c3c';
+            for (let n = 0; n < 5; n++) {
+                ctx.save(); ctx.translate(x, y); ctx.rotate(n * Math.PI * 2 / 5);
+                ctx.beginPath(); ctx.ellipse(13, 0, 16, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+        }
+    } else if (theme === 'ice') {
+        ctx.fillStyle = '#ffffff';
+        for (const [x, y] of [[80, 85], [370, 245]]) {
+            ctx.beginPath(); ctx.moveTo(x - 30, y + 18); ctx.lineTo(x, y - 26); ctx.lineTo(x + 30, y + 18); ctx.closePath(); ctx.fill();
+        }
+    } else if (theme === 'volcano') {
+        ctx.strokeStyle = '#ffcf7b'; ctx.lineWidth = 4;
+        for (const [x, y] of [[65, 90], [300, 65], [410, 250]]) {
+            ctx.beginPath(); ctx.moveTo(x - 22, y - 15); ctx.lineTo(x - 4, y - 3); ctx.lineTo(x - 9, y + 5); ctx.lineTo(x + 20, y + 18); ctx.stroke();
+        }
+    } else {
+        for (const [x, y, r] of [[85, 90, 23], [390, 250, 19], [230, 210, 12]]) {
+            circle(x, y, r, '#dfc8fd');
+            ctx.strokeStyle = '#fdf1ff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(x, y, r * 1.6, r * 0.4, -0.35, 0, Math.PI * 2); ctx.stroke();
+        }
     }
-    circle(...game.course.hole, 37, '#a3d986');
-    circle(...game.course.hole, 28, '#b6e39a');
+    ctx.restore();
+    // Decorative motifs are painted under the play objects and have no collision.
+    for (let i = 0; i < 45; i++) {
+        const x = 30 + (i * 97 % 420), y = 29 + (i * 53 % 260);
+        ctx.save();
+        ctx.translate(x, y);
+        if (theme === 'meadow') {
+            circle(0, 0, 3, '#fff4cfaa'); circle(0, 0, 1, '#edb454');
+        } else if (theme === 'desert') {
+            ctx.strokeStyle = '#f9db9c88'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 2, 6, Math.PI, Math.PI * 1.9); ctx.stroke();
+        } else if (theme === 'jungle') {
+            ctx.rotate(i); ctx.fillStyle = '#c5e2a455';
+            ctx.beginPath(); ctx.ellipse(0, 0, 5, 2, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (theme === 'ice') {
+            ctx.strokeStyle = '#efffff99'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.moveTo(0, -4); ctx.lineTo(0, 4); ctx.stroke();
+        } else if (theme === 'volcano') {
+            circle(0, 0, 2, '#f8bd7a88'); circle(4, -4, 1, '#ffdf9a99');
+        } else {
+            ctx.fillStyle = '#f5eaffaa'; ctx.fillRect(-1, -3, 2, 6); ctx.fillRect(-3, -1, 6, 2);
+        }
+        ctx.restore();
+    }
+    circle(...game.course.hole, 37, palette.green[0]);
+    circle(...game.course.hole, 28, palette.green[1]);
     for (const [x, y, w, h] of game.course.sand) {
         box(x, y + 3, w, h, '#a99360', 2);
         box(x, y, w, h, '#f4d28d', 0);
@@ -304,6 +362,8 @@ function draw() {
     for (const [x, y, w, h] of game.course.water) {
         box(x - 3, y - 3, w + 6, h + 6, '#377e69', 2);
         box(x, y, w, h, '#329ec3', 0);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
         ctx.strokeStyle = '#8de8eb';
         ctx.lineWidth = 2;
         for (let i = 0; i < 5; i++) {
@@ -317,12 +377,17 @@ function draw() {
             );
             ctx.stroke();
         }
+        ctx.restore();
     }
     for (const [x, y, w, h] of game.course.walls) {
         box(x + 5, y + 7, w, h, '#235d5480', 5);
-        box(x, y, w, h, '#c47c4c', 5);
-        box(x, y, w - 4, h - 5, '#ffc378', 5);
-        box(x + 5, y + 5, 4, h - 15, '#ffe1a0', 2);
+        box(x, y, w, h, palette.wall[0], 5);
+        box(x, y, w - 4, h - 5, palette.wall[1], 5);
+        box(x + 5, y + 5, 4, h - 15, '#ffffff55', 2);
+        ctx.strokeStyle = '#263e3b35'; ctx.lineWidth = 1;
+        for (let yy = y + 20; yy < y + h - 4; yy += 24) {
+            ctx.beginPath(); ctx.moveTo(x + 5, yy); ctx.lineTo(x + w - 6, yy); ctx.stroke();
+        }
     }
     circle(...game.course.start, 14, '#ffffff35');
     const [hx, hy] = game.course.hole;
@@ -403,7 +468,7 @@ function init() {
  <section class="sg-panel" aria-label="Super Slop Golf">
  <header class="sg-header"><div class="sg-logo" aria-label="Super Slop Golf"><span>SUPER SLOP</span><strong>GOLF<span class="sg-logo-ball">●</span></strong></div><div class="sg-header-right"><span class="sg-edition">WAIT & PLAY</span><button class="sg-close" type="button" aria-label="Закрыть игру">×</button></div></header>
  <div class="sg-topline"><span class="sg-state" role="status"></span><label class="sg-auto"><input type="checkbox"> Автооткрытие</label></div>
- <div class="sg-course-row"><div><span class="sg-eyebrow">МАРШРУТ ТУРА</span><strong class="sg-course"></strong><span class="sg-course-tip"></span></div><span class="sg-par"></span></div>
+ <div class="sg-course-row"><div><span class="sg-eyebrow">МАРШРУТ ТУРА <b class="sg-biome"></b></span><strong class="sg-course"></strong><span class="sg-course-tip"></span></div><span class="sg-par"></span></div>
  <div class="sg-stage"><canvas width="960" height="640" tabindex="0" aria-label="Поле: потяните от мяча назад и отпустите. С клавиатуры: стрелки — направление, плюс и минус — сила, пробел — удар."></canvas><div class="sg-result" role="status" hidden><span class="sg-trophy">★</span><strong class="sg-result-title"></strong><span class="sg-result-text"></span><button class="sg-next" type="button">Следующая лунка →</button></div></div>
  <div class="sg-hud"><div><span>УДАРЫ</span><strong class="sg-strokes">0</strong></div><div><span>РЕКОРД</span><strong class="sg-best">—</strong></div><div class="sg-power-wrap"><span>СИЛА УДАРА</span><div class="sg-power" role="meter" aria-label="Сила удара" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
  <div class="sg-help"><span>↙ ПОТЯНИ НАЗАД</span><span>ОТПУСТИ ДЛЯ УДАРА ↗</span></div>

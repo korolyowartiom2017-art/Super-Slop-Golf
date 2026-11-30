@@ -5,41 +5,41 @@ export const W = 480,
 // Each course introduces a different decision before combining hazards in the finale.
 export const COURSES = [
     {
-        name: 'Первый свинг', par: 2, theme: 'park',
+        name: 'Цветочный луг', biome: 'ЛУГ', par: 2, theme: 'meadow',
         tip: 'Разогрейся: потяни мяч назад и отпусти.',
         start: [76, 242], hole: [389, 83],
         walls: [], sand: [], water: [],
     },
     {
-        name: 'Садовый поворот', par: 3, theme: 'park',
-        tip: 'Обойди клумбу снизу или попробуй рикошет.',
+        name: 'Пески миража', biome: 'ПУСТЫНЯ', par: 3, theme: 'desert',
+        tip: 'Обойди каменную стену снизу или сыграй рикошетом.',
         start: [70, 245], hole: [400, 73],
         walls: [[214, 18, 28, 190]],
         sand: [[286, 199, 92, 51]], water: [],
     },
     {
-        name: 'Песочная коса', par: 3, theme: 'coast',
+        name: 'Затерянные джунгли', biome: 'ДЖУНГЛИ', par: 3, theme: 'jungle',
         tip: 'Песок гасит скорость — ищи дорожку вокруг него.',
         start: [65, 247], hole: [408, 70],
         walls: [[310, 114, 26, 118]],
         sand: [[135, 118, 130, 86], [255, 238, 77, 44]], water: [],
     },
     {
-        name: 'Узкий пролив', par: 3, theme: 'coast',
-        tip: 'На другой берег ведёт узкий проход. Вода: +1 удар.',
+        name: 'Ледяной пролив', biome: 'ЛЕДНИК', par: 3, theme: 'ice', drag: 110,
+        tip: 'На льду мяч катится дальше. Вода: возврат и +1 удар.',
         start: [68, 241], hole: [409, 78],
         walls: [[335, 144, 24, 90]], sand: [[91, 93, 78, 48]],
         water: [[215, 18, 60, 106], [215, 196, 60, 106]],
     },
     {
-        name: 'Зигзаг', par: 4, theme: 'sunset',
+        name: 'Огненный каньон', biome: 'ВУЛКАН', par: 4, theme: 'volcano',
         tip: 'Проведи мяч через чередующиеся повороты.',
         start: [65, 250], hole: [412, 67],
         walls: [[145, 18, 27, 176], [250, 126, 27, 176], [349, 18, 27, 166]],
         sand: [[176, 224, 60, 46]], water: [],
     },
     {
-        name: 'Закатный финал', par: 4, theme: 'sunset',
+        name: 'Звёздный финал', biome: 'КОСМОС', par: 4, theme: 'space',
         tip: 'Сначала выбери безопасный путь, затем целься к флажку.',
         start: [65, 252], hole: [411, 69],
         walls: [[142, 118, 27, 184], [310, 18, 27, 144]],
@@ -141,7 +141,7 @@ export class Golf {
         }
         const drag = this.course.sand.some((r) => inside(this.x, this.y, r))
             ? 540
-            : 180;
+            : (this.course.drag ?? 180);
         const next = Math.max(0, speed - drag * dt);
         this.vx *= next / speed;
         this.vy *= next / speed;
