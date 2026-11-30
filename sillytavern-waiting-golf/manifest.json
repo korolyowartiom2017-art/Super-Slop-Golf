@@ -1,0 +1,8 @@
+{
+    "display_name": "Super Slop Golf",
+    "loading_order": 10,
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Codex",
+    "version": "2.1.0"
+}
